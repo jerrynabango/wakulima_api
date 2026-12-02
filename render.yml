@@ -1,0 +1,114 @@
+services:
+  # ============================================
+  # WEB SERVICE - Django Application
+  # ============================================
+  - type: web
+    name: wakulima-api
+    runtime: docker
+    repo: https://github.com/jjerrynabango/wakulima-api
+    plan: starter
+    dockerfilePath: ./Dockerfile.prod
+    dockerContext: .
+    envVars:
+      - key: DJANGO_SETTINGS_MODULE
+        value: config.settings
+      - key: DEBUG
+        value: false
+      - key: SECRET_KEY
+        sync: false
+      - key: DATABASE_URL
+        fromDatabase:
+          name: wakulima-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          name: wakulima-redis
+          type: redis
+          property: connectionString
+      - key: CELERY_BROKER_URL
+        fromService:
+          name: wakulima-redis
+          type: redis
+          property: connectionString
+      - key: CELERY_RESULT_BACKEND
+        fromService:
+          name: wakulima-redis
+          type: redis
+          property: connectionString
+    healthCheckPath: /health/
+
+  # ============================================
+  # REDIS SERVICE - Message Broker & Cache
+  # ============================================
+  - type: redis
+    name: wakulima-redis
+    plan: starter
+    maxmemoryPolicy: allkeys-lru
+
+  # ============================================
+  # CELERY WORKER - Background Task Worker
+  # ============================================
+  - type: worker  # ✅ Changed from 'web' to 'worker'
+    name: wakulima-celery
+    runtime: docker
+    dockerfilePath: ./Dockerfile.prod
+    dockerContext: .
+    command: celery -A config worker --loglevel=info -E --concurrency=4
+    envVars:
+      - key: DJANGO_SETTINGS_MODULE
+        value: config.settings
+      - key: DEBUG
+        value: false
+      - key: DATABASE_URL
+        fromDatabase:
+          name: wakulima-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          name: wakulima-redis
+          type: redis
+          property: connectionString
+      - key: CELERY_BROKER_URL
+        fromService:
+          name: wakulima-redis
+          type: redis
+          property: connectionString
+      - key: CELERY_RESULT_BACKEND
+        fromService:
+          name: wakulima-redis
+          type: redis
+          property: connectionString
+
+  # ============================================
+  # CELERY BEAT - Scheduled Task Scheduler
+  # ============================================
+  - type: worker  # ✅ Changed from 'web' to 'worker'
+    name: wakulima-celery-beat
+    runtime: docker
+    dockerfilePath: ./Dockerfile.prod
+    dockerContext: .
+    command: celery -A config beat --loglevel=info --schedule=/app/celerybeat-schedule
+    envVars:
+      - key: DJANGO_SETTINGS_MODULE
+        value: config.settings
+      - key: DEBUG
+        value: false
+      - key: DATABASE_URL
+        fromDatabase:
+          name: wakulima-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          name: wakulima-redis
+          type: redis
+          property: connectionString
+      - key: CELERY_BROKER_URL
+        fromService:
+          name: wakulima-redis
+          type: redis
+          property: connectionString
+      - key: CELERY_RESULT_BACKEND
+        fromService:
+          name: wakulima-redis
+          type: redis
+          property: connectionString

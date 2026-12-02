@@ -1,0 +1,54 @@
+# Production dependencies
+# Install: pip install -r requirements/requirements.txt \
+#                   -r requirements/monitoring.txt
+
+# Core Django
+Django==5.0.3
+djangorestframework==3.14.0
+djangorestframework-simplejwt==5.3.1
+django-cors-headers==4.3.1
+django-filter==24.2
+django-redis==5.4.0
+django-storages==1.14.2
+django-cleanup==8.0.0
+django-csp==4.0
+django-anymail==10.3
+
+# Static Files
+whitenoise==6.12.0
+
+# Database
+psycopg2-binary==2.9.9
+
+# Background Tasks
+celery==5.3.6
+redis==5.0.1
+
+# Web Servers
+gunicorn==21.2.0
+uvicorn==0.27.1
+
+# API Documentation
+drf-spectacular==0.29.0
+drf-spectacular-sidecar==2026.6.1
+
+# File Handling
+Pillow==12.2.0
+
+# Environment
+python-dotenv==1.0.1
+
+# Payment Gateways
+paypalrestsdk==1.13.3
+
+# Notifications
+sendgrid==6.12.5
+africastalking==2.0.2
+
+# HTTP Client
+requests==2.34.2
+
+# Utilities
+python-dateutil==2.9.0.post0
+PyYAML==6.0.3
+Werkzeug==3.1.8

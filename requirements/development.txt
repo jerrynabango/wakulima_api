@@ -1,0 +1,21 @@
+# Development dependencies
+
+# pip install -r requirements/development.txt
+
+-r requirements.txt
+-r monitoring.txt
+
+# QA / formatting
+black==26.5.1
+flake8==7.3.0
+isort==8.0.1
+mccabe==0.7.0
+pycodestyle==2.14.0
+pyflakes==3.4.0
+
+# Testing
+pytest==8.3.4
+pytest-django==4.9.0
+pytest-cov==6.0.0
+responses==0.26.1
+schema==0.7.8
